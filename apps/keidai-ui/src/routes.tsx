@@ -154,6 +154,14 @@ export const router = createBrowserRouter([
       {
         path: "tasks/:taskId",
         lazy: async () => {
+          const { TaskDetailPage } =
+            await import("./tasks/pages/task-detail-page.js");
+          return { Component: TaskDetailPage };
+        },
+      },
+      {
+        path: "tasks/:taskId/edit",
+        lazy: async () => {
           const { TaskAuthoringPage } =
             await import("./tasks/pages/task-authoring-page.js");
           return { Component: TaskAuthoringPage };

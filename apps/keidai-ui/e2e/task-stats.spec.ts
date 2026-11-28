@@ -25,8 +25,8 @@ const savedTask: SavedTask = {
   updatedAt: "2026-07-13T12:00:00.000Z",
 };
 
-test.describe("Task stats tab", () => {
-  test("switches to stats, reloads on filter change, and links retained runs", async ({
+test.describe("Task detail stats", () => {
+  test("opens on stats, reloads on filter change, links retained runs, and edits from the config card", async ({
     page,
   }) => {
     await mockToriiConfig(page, {
@@ -40,8 +40,8 @@ test.describe("Task stats tab", () => {
     });
 
     await page.goto(`/tasks/${savedTask.id}`);
-    await page.getByRole("tab", { name: "Stats" }).click();
-    await expect(page).toHaveURL(/tab=stats/);
+    const config = page.getByRole("region", { name: "Configuration" });
+    await expect(config.getByText(savedTask.goal)).toBeVisible();
 
     await expect(page.getByText("Self-reported success")).toBeVisible();
     await expect(page.getByText("73%")).toBeVisible();
@@ -64,8 +64,8 @@ test.describe("Task stats tab", () => {
       .poll(() => requested.at(-1))
       .toBe("?window=90d&scope=current&kind=initial");
 
-    await page.getByRole("tab", { name: "Config" }).click();
-    await expect(page).not.toHaveURL(/tab=stats/);
+    await config.getByRole("link", { name: "Edit" }).click();
+    await expect(page).toHaveURL(`/tasks/${savedTask.id}/edit`);
     await expect(
       page.getByPlaceholder(/describe what "done" looks like/i),
     ).toHaveValue(savedTask.goal);

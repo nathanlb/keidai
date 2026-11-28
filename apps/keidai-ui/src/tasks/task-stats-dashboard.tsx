@@ -9,7 +9,7 @@ const DEFAULT_FILTERS: StatsFilters = {
   kind: "initial",
 };
 
-export function TaskStatsTab({ taskId }: { taskId: string }) {
+export function TaskStatsDashboard({ taskId }: { taskId: string }) {
   const [filters, setFilters] = useState<StatsFilters>(DEFAULT_FILTERS);
   const { data, error, isLoading, isValidating } = useFetchTaskStats(
     taskId,

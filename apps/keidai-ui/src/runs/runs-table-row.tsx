@@ -12,7 +12,7 @@ import {
   UserX,
 } from "lucide-react";
 import { Link } from "react-router";
-import { taskEditHref } from "./navigation.js";
+import { taskDetailHref } from "./navigation.js";
 import { AgentAvatar } from "../lib/components/agent-avatar.js";
 import { deriveRunDisplayStatus } from "./utils/derive-run-display-status.js";
 import { RUN_STATUS_META } from "./utils/format-run-status.js";
@@ -87,7 +87,7 @@ export function RunsTableRow({
           {run.goalPreview}
         </div>
         <Link
-          to={taskEditHref(run.taskId)}
+          to={taskDetailHref(run.taskId)}
           className="
             mt-0.5 inline truncate font-mono text-[11px] text-muted-foreground
             hover:underline

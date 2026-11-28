@@ -35,7 +35,7 @@ import {
 } from "../runs/hooks/use-runs-visibility.js";
 import { AGENTS_PATH } from "../shell/navigation.js";
 import { useFetchTasks } from "../tasks/hooks/use-fetch-tasks.js";
-import { taskCreateHref, taskEditHref } from "../tasks/navigation.js";
+import { taskCreateHref, taskDetailHref } from "../tasks/navigation.js";
 import { useActingOwner } from "../shell/hooks/use-acting-owner.js";
 import {
   canMutateOwned,
@@ -321,7 +321,7 @@ export function AgentDetailView() {
   }
 
   function openEditTask(taskId: string) {
-    void navigate(taskEditHref(taskId));
+    void navigate(taskDetailHref(taskId));
   }
 
   return (

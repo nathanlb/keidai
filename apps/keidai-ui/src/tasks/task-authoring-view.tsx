@@ -13,9 +13,10 @@ import {
   startTaskRun,
   updateTask,
 } from "../lib/api/tasks.js";
-import { TASKS_PATH } from "./navigation.js";
+import { TASKS_PATH, taskDetailHref } from "./navigation.js";
 import { runDetailHref } from "../runs/navigation.js";
 import { useFetchTaskRuntime } from "./hooks/use-fetch-task-runtime.js";
+import { taskKey } from "./hooks/use-fetch-task.js";
 import { TASKS_KEY } from "./hooks/use-fetch-tasks.js";
 import { useActingOwner } from "../shell/hooks/use-acting-owner.js";
 import {
@@ -43,30 +44,19 @@ import { TaskGoalSection } from "./components/task-goal-section.js";
 import { TaskLimitsSection } from "./components/task-limits-section.js";
 import { TaskModelSection } from "./components/task-model-section.js";
 import { TaskTriggerSection } from "./components/task-trigger-section.js";
-import {
-  TaskDetailTabs,
-  type TaskDetailTab,
-} from "./components/task-detail-tabs.js";
-import { TaskStatsTab } from "./task-stats-tab.js";
 
 const EMPTY_FORM_VALUES = emptyTaskAuthoringValues();
 
 interface TaskAuthoringViewProps {
   taskId?: string;
   defaultAssignee?: string;
-  /** Edit mode only. The stats tab keeps the form mounted so unsaved edits survive. */
-  tab?: TaskDetailTab;
-  onTabChange?: (tab: TaskDetailTab) => void;
 }
 
 export function TaskAuthoringView({
   taskId,
   defaultAssignee,
-  tab = "config",
-  onTabChange,
 }: TaskAuthoringViewProps) {
   const isEditMode = Boolean(taskId);
-  const showStats = Boolean(taskId) && tab === "stats";
   const navigate = useNavigate();
   const { mutate } = useSWRConfig();
 
@@ -209,12 +199,21 @@ export function TaskAuthoringView({
     void navigate(TASKS_PATH);
   }
 
+  /** Edit mode returns to the task's detail page; create mode to the list. */
+  function leave() {
+    if (!taskId) {
+      leaveToList();
+      return;
+    }
+    void navigate(taskDetailHref(taskId));
+  }
+
   function requestLeave() {
     if (isEditMode && isDirty) {
       setDiscardConfirmOpen(true);
       return;
     }
-    leaveToList();
+    leave();
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -239,6 +238,8 @@ export function TaskAuthoringView({
         );
         reset(formValuesFromTask(saved));
         void mutate(TASKS_KEY);
+        void mutate(taskKey(taskId), { task: saved }, { revalidate: false });
+        void navigate(taskDetailHref(taskId));
         return;
       }
 
@@ -294,32 +295,20 @@ export function TaskAuthoringView({
         onClick={requestLeave}
       >
         <ArrowLeft className="size-3.5" aria-hidden />
-        All tasks
+        {isEditMode ? "Back to task" : "All tasks"}
       </Button>
 
       <h1 className="font-display text-heading-page font-bold tracking-tight">
         {isEditMode ? "Edit task" : "New task"}
       </h1>
       <p className="mt-0.5 mb-5 text-[13.5px] text-muted-foreground">
-        {showStats
-          ? "How this task's attempts have gone, by agent and model. Success is self-reported by the agent unless marked operator-confirmed."
-          : isEditMode
-            ? "Update the saved definition. Past runs keep the goal and config from when they started."
-            : "Define a goal, pick an agent, and run it. Tasks are authored here and execute on the assigned agent."}
+        {isEditMode
+          ? "Update the saved definition. Past runs keep the goal and config from when they started."
+          : "Define a goal, pick an agent, and run it. Tasks are authored here and execute on the assigned agent."}
       </p>
 
-      {taskId && onTabChange ? (
-        <TaskDetailTabs value={tab} onChange={onTabChange} />
-      ) : null}
-
-      {showStats && taskId ? <TaskStatsTab taskId={taskId} /> : null}
-
       <FormProvider {...form}>
-        <form
-          className="flex max-w-180 flex-col"
-          onSubmit={onSubmit}
-          hidden={showStats}
-        >
+        <form className="flex max-w-180 flex-col" onSubmit={onSubmit}>
           <div className="flex flex-col gap-5 rounded-xl border border-border bg-card p-5">
             {isLoadingTask ? (
               <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
@@ -392,7 +381,7 @@ export function TaskAuthoringView({
         open={discardConfirmOpen}
         onOpenChange={setDiscardConfirmOpen}
         onKeepEditing={() => setDiscardConfirmOpen(false)}
-        onDiscard={leaveToList}
+        onDiscard={leave}
       />
       <ArchiveTaskDialog
         open={archiveConfirmOpen}
