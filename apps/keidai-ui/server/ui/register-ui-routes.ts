@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { OperatorApiBackends } from "../create-server.js";
 import { registerHomeDigestRoute } from "./home/home.route.js";
 import { registerShaidenRunsRoute } from "./runs/runs.route.js";
+import { registerTaskStatsRoute } from "./tasks/task-stats.route.js";
 
 export interface RegisterUiRoutesOptions {
   backends: OperatorApiBackends;
@@ -21,4 +22,5 @@ export async function registerUiRoutes(
 ): Promise<void> {
   await registerHomeDigestRoute(app, options);
   await registerShaidenRunsRoute(app, options);
+  await registerTaskStatsRoute(app, options);
 }

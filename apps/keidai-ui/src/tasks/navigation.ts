@@ -4,6 +4,7 @@ export { TASKS_PATH };
 
 export const TASKS_NEW_PATH = `${TASKS_PATH}/new`;
 export const TASK_ASSIGNEE_PARAM = "assignee";
+export const TASK_TAB_PARAM = "tab";
 
 /** Retired query-param authoring URLs. Redirect these to path routes. */
 export const LEGACY_NEW_TASK_PARAM = "new_task";

@@ -14,6 +14,7 @@ import {
 import {
   attemptOwners,
   currentPersonaVersion,
+  firstAttemptAt,
   queryAttemptStats,
 } from "../stats/stats-query.js";
 import type { TaskRepository } from "../tasks/types/task-repository.js";
@@ -51,15 +52,19 @@ export class StatsApiController {
         reply.code(404).send({ error: "task not found" });
         return;
       }
-      const rows = await queryAttemptStats(
-        this.deps.queryable,
-        await this.queryFor(request, filters, {
+      const query = await this.queryFor(request, filters, {
+        taskId,
+        task: saved,
+        agentId: saved.assignee,
+      });
+      const [rows, first] = await Promise.all([
+        queryAttemptStats(this.deps.queryable, query),
+        firstAttemptAt(this.deps.queryable, {
           taskId,
-          task: saved,
-          agentId: saved.assignee,
+          ownerId: query.ownerId,
         }),
-      );
-      reply.send(buildTaskStats(taskId, filters, rows));
+      ]);
+      reply.send(buildTaskStats(taskId, filters, rows, first));
     });
 
     app.get("/api/stats/agents/:agentId", async (request, reply) => {

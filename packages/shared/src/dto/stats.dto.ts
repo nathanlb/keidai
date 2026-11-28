@@ -72,13 +72,25 @@ export interface StatsVerdict {
 export interface TaskStatsResponse {
   taskId: string;
   filters: StatsFilters;
+  /**
+   * Earliest attempt on record for this task, ignoring the window, scope and
+   * kind filters (a member still sees only their own attempts). Backfill only
+   * reaches as far back as run-log retention allowed, so stats start here.
+   */
+  firstAttemptAt: string | null;
   attemptCount: number;
   platformFailureCount: number;
+  /** Self-reported goal_met over every attempt except platform failures. */
+  selfReportedSuccess: StatsProportion;
   outcomes: StatsOutcomeCount[];
   byAgentModel: Array<{
     agentId: string;
     modelId: string | null;
     proportion: StatsProportion;
+    iterationsP50: number | null;
+    durationP50Ms: number | null;
+    /** Mean over the group's attempts that recorded a cost. */
+    costPerAttempt: number | null;
   }>;
   failureReasons: StatsFailureReason[];
   tools: StatsToolProfile[];

@@ -92,6 +92,23 @@ export async function attemptOwners(
   return result.rows.map((row) => row.agent_owner_id);
 }
 
+export async function firstAttemptAt(
+  client: Queryable,
+  subject: { taskId: string; ownerId?: string },
+): Promise<string | null> {
+  const result = await client.query<{ first: Date | string | null }>(
+    `
+      SELECT MIN(started_at) AS first
+      FROM run_attempts
+      WHERE task_id = $1
+        AND ($2::text IS NULL OR agent_owner_id = $2)
+    `,
+    [subject.taskId, subject.ownerId ?? null],
+  );
+  const first = result.rows[0]?.first ?? null;
+  return first === null ? null : toIso(first);
+}
+
 export async function currentPersonaVersion(
   client: Queryable,
   agentId: string,

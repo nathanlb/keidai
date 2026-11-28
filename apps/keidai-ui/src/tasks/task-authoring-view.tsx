@@ -43,19 +43,30 @@ import { TaskGoalSection } from "./components/task-goal-section.js";
 import { TaskLimitsSection } from "./components/task-limits-section.js";
 import { TaskModelSection } from "./components/task-model-section.js";
 import { TaskTriggerSection } from "./components/task-trigger-section.js";
+import {
+  TaskDetailTabs,
+  type TaskDetailTab,
+} from "./components/task-detail-tabs.js";
+import { TaskStatsTab } from "./task-stats-tab.js";
 
 const EMPTY_FORM_VALUES = emptyTaskAuthoringValues();
 
 interface TaskAuthoringViewProps {
   taskId?: string;
   defaultAssignee?: string;
+  /** Edit mode only. The stats tab keeps the form mounted so unsaved edits survive. */
+  tab?: TaskDetailTab;
+  onTabChange?: (tab: TaskDetailTab) => void;
 }
 
 export function TaskAuthoringView({
   taskId,
   defaultAssignee,
+  tab = "config",
+  onTabChange,
 }: TaskAuthoringViewProps) {
   const isEditMode = Boolean(taskId);
+  const showStats = Boolean(taskId) && tab === "stats";
   const navigate = useNavigate();
   const { mutate } = useSWRConfig();
 
@@ -290,13 +301,25 @@ export function TaskAuthoringView({
         {isEditMode ? "Edit task" : "New task"}
       </h1>
       <p className="mt-0.5 mb-5 text-[13.5px] text-muted-foreground">
-        {isEditMode
-          ? "Update the saved definition. Past runs keep the goal and config from when they started."
-          : "Define a goal, pick an agent, and run it. Tasks are authored here and execute on the assigned agent."}
+        {showStats
+          ? "How this task's attempts have gone, by agent and model. Success is self-reported by the agent unless marked operator-confirmed."
+          : isEditMode
+            ? "Update the saved definition. Past runs keep the goal and config from when they started."
+            : "Define a goal, pick an agent, and run it. Tasks are authored here and execute on the assigned agent."}
       </p>
 
+      {taskId && onTabChange ? (
+        <TaskDetailTabs value={tab} onChange={onTabChange} />
+      ) : null}
+
+      {showStats && taskId ? <TaskStatsTab taskId={taskId} /> : null}
+
       <FormProvider {...form}>
-        <form className="flex max-w-180 flex-col" onSubmit={onSubmit}>
+        <form
+          className="flex max-w-180 flex-col"
+          onSubmit={onSubmit}
+          hidden={showStats}
+        >
           <div className="flex flex-col gap-5 rounded-xl border border-border bg-card p-5">
             {isLoadingTask ? (
               <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">

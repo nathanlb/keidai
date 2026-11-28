@@ -55,6 +55,15 @@ vi.mock("../../models/hooks/use-openrouter-models.js", () => ({
   }),
 }));
 
+vi.mock("../hooks/use-fetch-task-stats.js", () => ({
+  useFetchTaskStats: () => ({
+    data: undefined,
+    error: undefined,
+    isLoading: true,
+    isValidating: true,
+  }),
+}));
+
 vi.mock("../../lib/hooks/use-fetch-agents.js", () => ({
   useFetchAgents: () => ({
     data: { agents: [shaidenAgent] },
@@ -386,5 +395,63 @@ describe("TaskAuthoringView new task", () => {
     });
     expect(shaidenClient.startTaskRun).not.toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith("/tasks");
+  });
+});
+
+describe("TaskAuthoringView stats tab", () => {
+  beforeEach(() => {
+    vi.mocked(shaidenClient.fetchTask).mockResolvedValue({ task: savedTask });
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("shows stats and keeps unsaved edits when switching back", async () => {
+    const user = userEvent.setup();
+    const onTabChange = vi.fn();
+    const { rerender } = render(
+      <TaskAuthoringView
+        taskId={savedTask.id}
+        tab="config"
+        onTabChange={onTabChange}
+      />,
+    );
+    const input = await waitForGoalInput();
+    await user.clear(input);
+    await user.type(input, "Edited goal");
+
+    await user.click(screen.getByRole("tab", { name: "Stats" }));
+    expect(onTabChange).toHaveBeenCalledWith("stats");
+
+    rerender(
+      <TaskAuthoringView
+        taskId={savedTask.id}
+        tab="stats"
+        onTabChange={onTabChange}
+      />,
+    );
+    expect(screen.getByText("Loading stats…")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Save changes" }),
+    ).not.toBeInTheDocument();
+
+    rerender(
+      <TaskAuthoringView
+        taskId={savedTask.id}
+        tab="config"
+        onTabChange={onTabChange}
+      />,
+    );
+    expect(
+      screen.getByPlaceholderText(/describe what "done" looks like/i),
+    ).toHaveValue("Edited goal");
+  });
+
+  it("has no tabs when creating a task", () => {
+    render(<TaskAuthoringView onTabChange={vi.fn()} />);
+    expect(
+      screen.queryByRole("tab", { name: "Stats" }),
+    ).not.toBeInTheDocument();
   });
 });
