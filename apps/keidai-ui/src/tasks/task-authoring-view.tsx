@@ -13,9 +13,10 @@ import {
   startTaskRun,
   updateTask,
 } from "../lib/api/tasks.js";
-import { TASKS_PATH } from "./navigation.js";
+import { TASKS_PATH, taskDetailHref } from "./navigation.js";
 import { runDetailHref } from "../runs/navigation.js";
 import { useFetchTaskRuntime } from "./hooks/use-fetch-task-runtime.js";
+import { taskKey } from "./hooks/use-fetch-task.js";
 import { TASKS_KEY } from "./hooks/use-fetch-tasks.js";
 import { useActingOwner } from "../shell/hooks/use-acting-owner.js";
 import {
@@ -198,12 +199,21 @@ export function TaskAuthoringView({
     void navigate(TASKS_PATH);
   }
 
+  /** Edit mode returns to the task's detail page; create mode to the list. */
+  function leave() {
+    if (!taskId) {
+      leaveToList();
+      return;
+    }
+    void navigate(taskDetailHref(taskId));
+  }
+
   function requestLeave() {
     if (isEditMode && isDirty) {
       setDiscardConfirmOpen(true);
       return;
     }
-    leaveToList();
+    leave();
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -228,6 +238,8 @@ export function TaskAuthoringView({
         );
         reset(formValuesFromTask(saved));
         void mutate(TASKS_KEY);
+        void mutate(taskKey(taskId), { task: saved }, { revalidate: false });
+        void navigate(taskDetailHref(taskId));
         return;
       }
 
@@ -283,7 +295,7 @@ export function TaskAuthoringView({
         onClick={requestLeave}
       >
         <ArrowLeft className="size-3.5" aria-hidden />
-        All tasks
+        {isEditMode ? "Back to task" : "All tasks"}
       </Button>
 
       <h1 className="font-display text-heading-page font-bold tracking-tight">
@@ -369,7 +381,7 @@ export function TaskAuthoringView({
         open={discardConfirmOpen}
         onOpenChange={setDiscardConfirmOpen}
         onKeepEditing={() => setDiscardConfirmOpen(false)}
-        onDiscard={leaveToList}
+        onDiscard={leave}
       />
       <ArchiveTaskDialog
         open={archiveConfirmOpen}

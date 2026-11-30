@@ -30,7 +30,7 @@ import { runDetailHref } from "../runs/navigation.js";
 import {
   LEGACY_NEW_TASK_PARAM,
   LEGACY_TASK_PARAM,
-  taskEditHref,
+  taskDetailHref,
   TASKS_NEW_PATH,
 } from "./navigation.js";
 import { TasksTableRow } from "./tasks-table-row.js";
@@ -111,7 +111,7 @@ export function TasksListView() {
   }
   const legacyTaskId = searchParams.get(LEGACY_TASK_PARAM);
   if (legacyTaskId) {
-    return <Navigate to={taskEditHref(legacyTaskId)} replace />;
+    return <Navigate to={taskDetailHref(legacyTaskId)} replace />;
   }
 
   if (isLoading) {
@@ -201,7 +201,7 @@ export function TasksListView() {
                         }
                         canEdit={canArchiveTask(operator, agentOwnerId)}
                         canRun={canRunOwnAgent(operator, agentOwnerId)}
-                        onEdit={() => void navigate(taskEditHref(task.id))}
+                        onEdit={() => void navigate(taskDetailHref(task.id))}
                         onRun={() => void handleRunTask(task.id)}
                       />
                     );

@@ -33,7 +33,7 @@ import {
   UserX,
 } from "lucide-react";
 import { Link } from "react-router";
-import { taskEditHref } from "./navigation.js";
+import { taskDetailHref } from "./navigation.js";
 import { useCallback, useEffect, useId, useState } from "react";
 import { approveApproval, rejectApproval } from "../lib/api/gateway.js";
 import {
@@ -365,7 +365,7 @@ export function RunDetailDrawer({
         <span className="font-mono">
           {run.id} · {assigneeLabel} ·{" "}
           <Link
-            to={taskEditHref(run.taskId)}
+            to={taskDetailHref(run.taskId)}
             className="
               text-primary
               hover:underline

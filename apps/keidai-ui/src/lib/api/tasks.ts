@@ -2,11 +2,14 @@ import type {
   CreateTaskRequest,
   StartTaskRunRequest,
   StartTaskRunResponse,
+  StatsFilters,
   TaskResponse,
   TaskRuntimeResponse,
+  TaskStatsResponse,
   TasksResponse,
   UpdateTaskRequest,
 } from "@keidai/shared";
+import type { RunAssigneeDisplay } from "./runs.js";
 import {
   fetchJson,
   fetchJsonWithBody,
@@ -104,4 +107,23 @@ export async function startTaskRun(
   }
 
   return (await response.json()) as StartTaskRunResponse;
+}
+
+/** `GET /api/ui/tasks/:taskId/stats`: Shaiden task stats plus agent display data. */
+export interface TaskStatsViewResponse extends TaskStatsResponse {
+  agentsById: Record<string, RunAssigneeDisplay>;
+}
+
+export async function fetchTaskStats(
+  taskId: string,
+  filters: StatsFilters,
+): Promise<TaskStatsViewResponse> {
+  const params = new URLSearchParams({
+    window: filters.window,
+    scope: filters.scope,
+    kind: filters.kind,
+  });
+  return fetchJson<TaskStatsViewResponse>(
+    `/api/ui/tasks/${encodeURIComponent(taskId)}/stats?${params.toString()}`,
+  );
 }

@@ -17,7 +17,7 @@ import type { ManagementAgent } from "../../lib/api/agents.js";
 import type { RunVisibilityListItem } from "../../lib/api/runs.js";
 import { deriveAgentInitials } from "../../lib/utils/derive-agent-initials.js";
 import { parseNamespacedToolName } from "../../approvals/utils/parse-namespaced-tool-name.js";
-import { taskEditHref } from "../../runs/navigation.js";
+import { taskDetailHref } from "../../runs/navigation.js";
 import { formatRunDuration } from "../../runs/utils/format-run-time.js";
 import { APPROVAL_ID_PARAM, APPROVALS_PATH } from "../../shell/navigation.js";
 import type {
@@ -443,5 +443,5 @@ export function buildHomeDigest(sources: HomeDigestSources): HomeDigest {
 }
 
 export function scheduledTaskHref(taskId: string): string {
-  return taskEditHref(taskId);
+  return taskDetailHref(taskId);
 }

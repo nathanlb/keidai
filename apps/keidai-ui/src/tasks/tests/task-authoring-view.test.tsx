@@ -146,7 +146,7 @@ describe("TaskAuthoringView edit mode", () => {
     expect(
       screen.queryByRole("dialog", { name: "Discard changes?" }),
     ).not.toBeInTheDocument();
-    expect(navigate).toHaveBeenCalledWith("/tasks");
+    expect(navigate).toHaveBeenCalledWith(`/tasks/${savedTask.id}`);
   });
 
   it("prompts before discarding dirty edits", async () => {
@@ -192,10 +192,10 @@ describe("TaskAuthoringView edit mode", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await user.click(screen.getByRole("button", { name: "Discard changes" }));
 
-    expect(navigate).toHaveBeenCalledWith("/tasks");
+    expect(navigate).toHaveBeenCalledWith(`/tasks/${savedTask.id}`);
   });
 
-  it("persists edits through updateTask and stays on the page", async () => {
+  it("persists edits through updateTask and returns to the task", async () => {
     const user = userEvent.setup();
     renderEditView();
     const goalInput = await waitForGoalInput();
@@ -214,11 +214,8 @@ describe("TaskAuthoringView edit mode", () => {
       });
     });
     await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: "Save changes" }),
-      ).toBeDisabled();
+      expect(navigate).toHaveBeenCalledWith(`/tasks/${savedTask.id}`);
     });
-    expect(navigate).not.toHaveBeenCalled();
   });
 
   it("archives a task after confirmation", async () => {

@@ -180,6 +180,7 @@ export function buildTaskStats(
   taskId: string,
   filters: StatsFilters,
   rows: readonly AttemptStatsRow[],
+  firstAttemptAt: string | null = null,
 ): TaskStatsResponse {
   const eligible = rows.filter((row) => !isPlatform(row));
   const outcomes = new Map<string, StatsOutcomeCount>();
@@ -237,8 +238,10 @@ export function buildTaskStats(
   return {
     taskId,
     filters,
+    firstAttemptAt,
     attemptCount: rows.length,
     platformFailureCount: rows.filter(isPlatform).length,
+    selfReportedSuccess: { ...groupProportion(rows), leading: false },
     outcomes: [...outcomes.values()].sort(
       (left, right) => right.count - left.count,
     ),
@@ -249,6 +252,15 @@ export function buildTaskStats(
           agentId: agentId ?? "",
           modelId: modelId ? modelId : null,
           proportion: groupProportion(bucket),
+          iterationsP50: percentile(
+            bucket.map((row) => row.iterationsUsed),
+            0.5,
+          ),
+          durationP50Ms: percentile(
+            bucket.map((row) => row.activeMs),
+            0.5,
+          ),
+          costPerAttempt: usageOf(bucket).costPerAttempt,
         };
       }),
     ),

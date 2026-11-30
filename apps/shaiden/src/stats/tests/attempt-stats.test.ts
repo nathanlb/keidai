@@ -76,6 +76,29 @@ describe("buildTaskStats", () => {
     assert.equal(stats.byAgentModel[0]?.proportion.eligible, 10);
     assert.equal(stats.byAgentModel[0]?.proportion.successes, 10);
     assert.equal(stats.byAgentModel[0]?.proportion.rate, 1);
+    assert.equal(stats.selfReportedSuccess.eligible, 10);
+    assert.equal(stats.selfReportedSuccess.rate, 1);
+  });
+
+  it("reports per agent × model medians and cost from attempts that recorded one", () => {
+    const stats = buildTaskStats("task-1", filters, [
+      row({ runId: "a", iterationsUsed: 1, activeMs: 1_000, cost: 0.002 }),
+      row({ runId: "b", iterationsUsed: 3, activeMs: 3_000, cost: 0.004 }),
+      row({ runId: "c", iterationsUsed: 5, activeMs: 5_000, cost: null }),
+      row({ runId: "d", modelId: "model-b", iterationsUsed: 9 }),
+    ]);
+    const modelA = stats.byAgentModel.find(
+      (group) => group.modelId === "model-a",
+    );
+    const modelB = stats.byAgentModel.find(
+      (group) => group.modelId === "model-b",
+    );
+    assert.equal(modelA?.iterationsP50, 3);
+    assert.equal(modelA?.durationP50Ms, 3_000);
+    assert.ok(Math.abs((modelA?.costPerAttempt ?? 0) - 0.003) < 1e-9);
+    assert.equal(modelB?.iterationsP50, 9);
+    assert.equal(modelB?.costPerAttempt, null);
+    assert.equal(stats.firstAttemptAt, null);
   });
 
   it("computes iteration percentiles only over attempts that have a limit", () => {

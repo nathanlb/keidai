@@ -175,6 +175,11 @@ test.describe("Shaiden tasks", () => {
     await page.goto("/tasks?task=task-saved-1");
 
     await expect(page).toHaveURL(/\/tasks\/task-saved-1$/);
+    const config = page.getByRole("region", { name: "Configuration" });
+    await expect(config.getByText(savedTask.goal)).toBeVisible();
+    await config.getByRole("link", { name: "Edit" }).click();
+
+    await expect(page).toHaveURL(/\/tasks\/task-saved-1\/edit$/);
     await expect(
       page.getByRole("heading", { name: "Edit task" }),
     ).toBeVisible();
@@ -185,12 +190,9 @@ test.describe("Shaiden tasks", () => {
     });
 
     await expect(page).toHaveURL(/\/tasks\/task-saved-1$/);
-    await expect(editTaskGoalInput(page)).toHaveValue(
-      "Compose monthly status report",
-    );
     await expect(
-      page.getByRole("button", { name: "Save changes" }),
-    ).toBeDisabled();
+      config.getByText("Compose monthly status report"),
+    ).toBeVisible();
   });
 
   test("edits a saved task by clicking its row", async ({ page }) => {
@@ -204,6 +206,8 @@ test.describe("Shaiden tasks", () => {
     await page.getByText(savedTask.goal, { exact: true }).click();
 
     await expect(page).toHaveURL(/\/tasks\/task-saved-1$/);
+    const config = page.getByRole("region", { name: "Configuration" });
+    await config.getByRole("link", { name: "Edit" }).click();
     await expect(
       page.getByRole("heading", { name: "Edit task" }),
     ).toBeVisible();
@@ -213,9 +217,10 @@ test.describe("Shaiden tasks", () => {
       nextGoal: "Compose quarterly status report",
     });
 
+    await expect(page).toHaveURL(/\/tasks\/task-saved-1$/);
     await expect(
-      page.getByRole("button", { name: "Save changes" }),
-    ).toBeDisabled();
+      config.getByText("Compose quarterly status report"),
+    ).toBeVisible();
   });
 
   test("disables save when the edit form is unchanged", async ({ page }) => {
@@ -224,7 +229,7 @@ test.describe("Shaiden tasks", () => {
       tasks: { tasks: [savedTask] },
     });
 
-    await page.goto("/tasks/task-saved-1");
+    await page.goto("/tasks/task-saved-1/edit");
 
     await expect(
       page.getByRole("heading", { name: "Edit task" }),
@@ -248,13 +253,15 @@ test.describe("Shaiden tasks", () => {
     });
   });
 
-  test("leaves edit without confirmation when unchanged", async ({ page }) => {
+  test("returns to the task without confirmation when unchanged", async ({
+    page,
+  }) => {
     await mockToriiConfig(page, {
       fudaAgents: [shaidenAgent],
       tasks: { tasks: [savedTask] },
     });
 
-    await page.goto("/tasks/task-saved-1");
+    await page.goto("/tasks/task-saved-1/edit");
 
     await waitForEditTaskFormReady(page, {
       expectedGoal: savedTask.goal,
@@ -262,12 +269,14 @@ test.describe("Shaiden tasks", () => {
 
     await page.getByRole("button", { name: "Cancel" }).click();
 
-    await expect(page).toHaveURL(/\/tasks$/);
+    await expect(page).toHaveURL(/\/tasks\/task-saved-1$/);
     await expect(
       page.getByRole("dialog", { name: "Discard changes?" }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("cell", { name: "Compose weekly status report" }),
+      page
+        .getByRole("region", { name: "Configuration" })
+        .getByText(savedTask.goal),
     ).toBeVisible();
   });
 
@@ -277,7 +286,7 @@ test.describe("Shaiden tasks", () => {
       tasks: { tasks: [savedTask] },
     });
 
-    await page.goto("/tasks/task-saved-1");
+    await page.goto("/tasks/task-saved-1/edit");
 
     const goalInput = await waitForEditTaskFormReady(page, {
       expectedGoal: savedTask.goal,
@@ -306,9 +315,11 @@ test.describe("Shaiden tasks", () => {
       .getByRole("button", { name: "Discard changes" })
       .click();
     await expect(confirmDialog).toBeHidden();
-    await expect(page).toHaveURL(/\/tasks$/);
+    await expect(page).toHaveURL(/\/tasks\/task-saved-1$/);
     await expect(
-      page.getByRole("cell", { name: "Compose weekly status report" }),
+      page
+        .getByRole("region", { name: "Configuration" })
+        .getByText(savedTask.goal),
     ).toBeVisible();
   });
 
@@ -318,7 +329,7 @@ test.describe("Shaiden tasks", () => {
       tasks: { tasks: [savedTask] },
     });
 
-    await page.goto("/tasks/task-saved-1");
+    await page.goto("/tasks/task-saved-1/edit");
 
     await waitForEditTaskFormReady(page, {
       expectedGoal: savedTask.goal,

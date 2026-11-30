@@ -115,6 +115,7 @@ describe("stats api", () => {
       });
       assert.equal(stats.statusCode, 200);
       assert.equal(stats.json().platformFailureCount, 1);
+      assert.equal(typeof stats.json().firstAttemptAt, "string");
       assert.equal(stats.json().byAgentModel[0].proportion.eligible, 10);
       assert.equal(stats.json().byAgentModel[0].proportion.rate, 1);
 

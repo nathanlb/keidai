@@ -70,3 +70,7 @@ rows are kept for 365 days by default, including after the run log is removed.
 Set `SHAIDEN_ATTEMPT_RETENTION_DAYS` to change that period. A one-off backfill
 from logs still inside the run-log window is `pnpm --filter @keidai/shaiden
 backfill-attempts`.
+
+A task's **Stats** tab in keidai-ui reads these attempt rows. Its 90-day and
+all-time windows can reach past run-log retention: those older attempts still
+count toward the stats, but their runs can no longer be opened.

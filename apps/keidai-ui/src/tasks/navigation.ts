@@ -19,8 +19,13 @@ export function taskCreateHref(options?: { assignee?: string }): string {
   return `${TASKS_NEW_PATH}?${params.toString()}`;
 }
 
-export function taskEditHref(taskId: string): string {
+/** Task detail: stats dashboard beside the read-only configuration. */
+export function taskDetailHref(taskId: string): string {
   return `${TASKS_PATH}/${encodeURIComponent(taskId)}`;
+}
+
+export function taskEditHref(taskId: string): string {
+  return `${taskDetailHref(taskId)}/edit`;
 }
 
 export function isTaskAuthoringRoute(pathname: string): boolean {
